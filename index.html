@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Palette Fit</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1712'/%3E%3Crect x='8' y='8' width='24' height='48' rx='4' fill='%23e6dccb'/%3E%3Ccircle cx='20' cy='19' r='4.5' fill='%23c8a27c'/%3E%3Crect x='14' y='25' width='12' height='15' rx='3' fill='%236b4a35'/%3E%3Crect x='15' y='40' width='4.5' height='14' fill='%232a1f18'/%3E%3Crect x='20.5' y='40' width='4.5' height='14' fill='%232a1f18'/%3E%3Crect x='36' y='8' width='20' height='11' rx='3' fill='%238a6a4f'/%3E%3Crect x='36' y='22' width='20' height='11' rx='3' fill='%23b98a52'/%3E%3Crect x='36' y='36' width='20' height='11' rx='3' fill='%235c4033'/%3E%3Ccircle cx='39' cy='52' r='3' fill='%23e1ad01'/%3E%3Ccircle cx='46' cy='52' r='3' fill='%23c8a27c'/%3E%3Ccircle cx='53' cy='52' r='3' fill='%233b2418'/%3E%3C/svg%3E">
 <meta name="claude:search" content="Palette Fit is a colour-to-outfit tool. You photograph colours or type colour names and HEX codes, pick Chic, Business Casual or Everyday Casual, and it draws one outfit board that uses every colour in a photo-collage layout: a full-body paper-doll mannequin built from garment layers recoloured in LAB, three close-ups (chest, wrist, feet), and a colour panel with percentages counted from visible pixels. Outfits adapt to the season. Each piece can be recoloured or switched to another variant. Old-money menswear with plenty of variety, including sweater-only looks, plus a prompt for photoreal image generators. Similar to a palette extractor or outfit planner.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -369,6 +370,17 @@ const cpy=()=>{const t=$('#pr');try{navigator.clipboard.writeText(t.value).catch
 $('#dl2').onclick=()=>{cpy();$('#dl2').href='https://chatgpt.com/?q='+encodeURIComponent('Create an image: '+$('#pr').value)};
 $('#dl3').onclick=cpy;$('#dl4').onclick=cpy;
 $('#dl5').onclick=()=>{cpy();$('#dl5').href='https://copilot.microsoft.com/?q='+encodeURIComponent('Create an image: '+$('#pr').value)};$('#add').onclick=addTyped;$('#txt').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();addTyped()}};
+</script>
+<script>
+(()=>{const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d'),s=180/64,
+r=(x,y,w,h,rd,f)=>{g.fillStyle=f;g.beginPath();g.roundRect?g.roundRect(x*s,y*s,w*s,h*s,rd*s):g.rect(x*s,y*s,w*s,h*s);g.fill()};
+r(0,0,64,64,14,'#1d1712');r(8,8,24,48,4,'#e6dccb');
+g.fillStyle='#c8a27c';g.beginPath();g.arc(20*s,19*s,4.5*s,0,7);g.fill();
+r(14,25,12,15,3,'#6b4a35');r(15,40,4.5,14,1,'#2a1f18');r(20.5,40,4.5,14,1,'#2a1f18');
+r(36,8,20,11,3,'#8a6a4f');r(36,22,20,11,3,'#b98a52');r(36,36,20,11,3,'#5c4033');
+[['#e1ad01',39],['#c8a27c',46],['#3b2418',53]].forEach(([f,x])=>{g.fillStyle=f;g.beginPath();g.arc(x*s,52*s,3*s,0,7);g.fill()});
+const u=c.toDataURL('image/png');
+['icon','apple-touch-icon'].forEach(rel=>{const l=document.createElement('link');l.rel=rel;l.href=u;l.sizes='180x180';document.head.appendChild(l)});})();
 </script>
 </body>
 </html>
