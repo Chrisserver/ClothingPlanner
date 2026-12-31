@@ -19,7 +19,6 @@ h1{font:600 34px Georgia,"Times New Roman",serif;margin:0}
 .row input[type=text]{flex:1;min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font:16px -apple-system,system-ui,sans-serif}
 .pc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.fld{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:16px -apple-system,system-ui,sans-serif}
 .cd{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:var(--card);display:grid;gap:6px}
 .cd i,#notes i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(128,128,128,.5);margin-right:4px;vertical-align:middle}
 .pc select{font:14px -apple-system,system-ui,sans-serif;padding:4px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
@@ -83,22 +82,6 @@ img#out{width:100%;border-radius:14px;border:1px solid var(--line)}
 <a class="btn" id="dl4" href="https://notegpt.io/gpt-image-2" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-top:8px">Copy prompt and open NoteGPT</a>
 <a class="btn" id="dl5" href="https://copilot.microsoft.com/" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-top:8px">Copy prompt and open Microsoft Copilot</a>
 <p class="mut small">Every link copies the prompt first. ChatGPT and Copilot also open with the prompt already typed in; on the others, paste it into the prompt box. On DeepAI choose the Photography style, and on Leonardo pick a GPT Image model, then tap Generate.</p></details>
-<details id="dp"><summary class="small">Photorealistic image with DeepAI (needs your DeepAI API key)</summary>
-<p class="mut small">DeepAI’s API needs a DeepAI Pro key. Paste yours here: it stays in this browser and is sent only to DeepAI. Don’t tick “remember” on a shared computer. This works from your own GitHub page, not inside Claude.</p>
-<input id="dk" class="fld" type="password" placeholder="DeepAI API key" autocomplete="off">
-<label class="small"><input type="checkbox" id="dks"> Remember the key in this browser</label>
-<select id="dq" class="fld"><option value="standard">Standard</option><option value="hd">HD</option><option value="genius" selected>Genius (photography)</option><option value="super_genius">Super Genius 2K</option></select>
-<p class="mut small">Optional: your own background or photo. DeepAI will build the man into it.</p>
-<input id="db" class="fld" type="file" accept="image/*">
-<select id="dm" class="fld"><option value="bg">The photo is a background with nobody in it</option><option value="person">The photo shows a person: change only the clothes</option></select>
-<button class="btn pri" id="dgo">Generate the photo with DeepAI</button>
-<p id="dst" class="small" role="status"></p>
-<img id="dimg" alt="Photo from DeepAI" hidden style="width:100%;border-radius:14px">
-<p class="mut small">The board then uses this photo for the full-body shot and the three close-ups. If a close-up misses the right spot, adjust it:</p>
-<label class="small">Chest close-up <input id="c1" type="range" min="5" max="95" value="26"></label>
-<label class="small">Wrist close-up <input id="c2" type="range" min="5" max="95" value="52"></label>
-<label class="small">Feet close-up <input id="c3" type="range" min="5" max="95" value="88"></label>
-</details>
 <p class="mut small">Press and hold the image to save it or share it. The figure is a paper-doll mannequin: garment layers stacked in order and recoloured in code, with percentages counted from the visible pixels.</p>
 </section>
 </main>
@@ -267,24 +250,6 @@ function noJk(st){return season=='Summer'||(['Spring','Autumn'].includes(season)
 function tl(st){const L=TOP[st];if(noSw())return L.filter(a=>[0,3,5].includes(a[1]));if($('#nj').checked&&st!='Chic')return L.filter(a=>a[1]!=0&&a[1]!=5);return L}
 function vars(p){const m=CAT[p.id];if(!m)return null;const L=m[style];return p.id=='top'&&noSw()?L.filter(a=>[0,3,5].includes(a[1])):L}
 let PH=null,CY=[.26,.52,.88];
-function fbPrompt(sc){const L=cur.map(p=>`${nc(p.name)} in ${p.hex}`).join('; ');return `Photorealistic full-body fashion photograph of a handsome man in his 30s with wavy hair, standing relaxed, head to shoes fully visible, ${sc?'on granite steps in front of a limestone building, ':''}soft warm natural light, shallow depth of field, old-money classic menswear, no hats. He wears: ${L}.${cur.some(p=>p.id=='outerwear')?'':' No jacket or coat.'} Match each HEX colour code exactly.${season!='Any'?` Season: ${season}.`:''}`}
-async function dpGo(){const st=$('#dst'),key=$('#dk').value.trim(),f=$('#db').files[0],q=$('#dq').value;
- if(!cur){st.textContent='Create an outfit first.';return}
- if(!key){st.textContent='Enter your DeepAI API key first.';return}
- try{if($('#dks').checked)localStorage.setItem('dpk',key);else localStorage.removeItem('dpk')}catch(e){}
- const fd=new FormData();let url='https://api.deepai.org/api/text2img';
- if(f){url='https://api.deepai.org/api/image-editor';fd.append('image',f);fd.append('text',($('#dm').value=='bg'?'Keep this background exactly as it is and add the man into it. ':'Keep this person, pose and background exactly the same and change only the clothing. ')+fbPrompt(false))}
- else{fd.append('text',fbPrompt(true));fd.append('width',q=='standard'?'576':'832');fd.append('height',q=='standard'?'1024':'1216');fd.append('negative_prompt','blurry, cartoon, illustration, deformed, extra limbs, hat, cap, text, watermark')}
- if(q=='genius'||q=='super_genius'||(q=='hd'&&!f))fd.append('image_generator_version',q);
- if(q=='genius'&&!f)fd.append('genius_preference','photography');
- st.textContent='Generating. This can take up to a minute.';
- try{const r=await fetch(url,{method:'POST',headers:{'api-key':key},body:fd}),j=await r.json();
-  if(!r.ok||!j.output_url){st.textContent='DeepAI replied: '+(j.err||j.status||r.status)+'. A 401 means the key is missing or invalid, or the quota is used up.';return}
-  const im=new Image();im.crossOrigin='anonymous';
-  im.onload=()=>{PH=im;$('#lay').checked=true;paint();$('#dimg').hidden=true;st.textContent='Done. Press and hold the board to save it.';$('#out').scrollIntoView({behavior:'smooth'})};
-  im.onerror=()=>{$('#dimg').src=j.output_url;$('#dimg').hidden=false;st.textContent='The photo is ready, but DeepAI does not let this page read it, so the board can’t be built. Press and hold the photo to save it.'};
-  im.src=j.output_url}
- catch(e){st.textContent='Couldn’t reach DeepAI. Check your key and connection. This only works from your own GitHub page, not inside Claude.'}}
 const nc=s=>s.replace(/\b(navy|camel|white|black|brown|gr[ae]y|cream|ivory|beige|tan|red|blue|green|yellow|orange|burgundy|olive|sage|teal|mustard|terracotta|charcoal|oatmeal|stone|sand)\b/gi,'').replace(/\s+/g,' ').trim();
 function aiPrompt(){const sh=shares(cur,LC),L=cur.map(p=>`${nc(p.name)} in ${p.hex}`).join('; ');
  return `Photorealistic editorial fashion collage, portrait 2:3, warm natural light, shallow depth of field, old-money classic menswear, no hats. LEFT HALF: full-body shot of a handsome man in his 30s with wavy hair, standing relaxed on granite steps in front of a limestone building with a dark wooden door, one hand in his pocket. He wears: ${L}.${cur.some(p=>p.id=='outerwear')?'':' No jacket or coat.'} RIGHT HALF, three stacked close-up photos separated by thin light borders: (1) upper chest with collar, lapel and neck piece; (2) front arm and wrist with sleeve cuff and watch; (3) feet with trouser hem, socks and shoes. Bottom of the right half: a dark panel with round colour swatches and these labels: ${sh.map(s=>`${s.hex} (about ${s.pct||1}%)`).join(', ')}. Match each HEX colour code exactly.${season!='Any'?` Season: ${season}; clothing, fabrics and light suited to it.`:''} Style: ${style}, classy and traditional.`}
@@ -403,9 +368,6 @@ $('#go').onclick=()=>{off=0;make();$('#s3').scrollIntoView({behavior:'smooth'})}
 const cpy=()=>{const t=$('#pr');try{navigator.clipboard.writeText(t.value).catch(()=>{t.select();document.execCommand('copy')})}catch(e){t.select();document.execCommand('copy')}};
 $('#dl2').onclick=()=>{cpy();$('#dl2').href='https://chatgpt.com/?q='+encodeURIComponent('Create an image: '+$('#pr').value)};
 $('#dl3').onclick=cpy;$('#dl4').onclick=cpy;
-try{const k=localStorage.getItem('dpk');if(k){$('#dk').value=k;$('#dks').checked=true}}catch(e){}
-$('#dgo').onclick=dpGo;
-['c1','c2','c3'].forEach((id,i)=>{$('#'+id).onchange=()=>{CY[i]=$('#'+id).value/100;if(PH)paint()}});
 $('#dl5').onclick=()=>{cpy();$('#dl5').href='https://copilot.microsoft.com/?q='+encodeURIComponent('Create an image: '+$('#pr').value)};$('#add').onclick=addTyped;$('#txt').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();addTyped()}};
 </script>
 </body>
