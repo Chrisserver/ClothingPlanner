@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Palette Fit</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1712'/%3E%3Crect x='8' y='8' width='24' height='48' rx='4' fill='%23e6dccb'/%3E%3Ccircle cx='20' cy='19' r='4.5' fill='%23c8a27c'/%3E%3Crect x='14' y='25' width='12' height='15' rx='3' fill='%236b4a35'/%3E%3Crect x='15' y='40' width='4.5' height='14' fill='%232a1f18'/%3E%3Crect x='20.5' y='40' width='4.5' height='14' fill='%232a1f18'/%3E%3Crect x='36' y='8' width='20' height='11' rx='3' fill='%238a6a4f'/%3E%3Crect x='36' y='22' width='20' height='11' rx='3' fill='%23b98a52'/%3E%3Crect x='36' y='36' width='20' height='11' rx='3' fill='%235c4033'/%3E%3Ccircle cx='39' cy='52' r='3' fill='%23e1ad01'/%3E%3Ccircle cx='46' cy='52' r='3' fill='%23c8a27c'/%3E%3Ccircle cx='53' cy='52' r='3' fill='%233b2418'/%3E%3C/svg%3E">
 <meta name="claude:search" content="Palette Fit is a colour-to-outfit tool. You photograph colours or type colour names and HEX codes, pick Chic, Business Casual or Everyday Casual, and it draws one outfit board that uses every colour in a photo-collage layout: a full-body paper-doll mannequin built from garment layers recoloured in LAB, three close-ups (chest, wrist, feet), and a colour panel with percentages counted from visible pixels. Outfits adapt to the season. Each piece can be recoloured or switched to another variant. Old-money menswear with plenty of variety, including sweater-only looks, plus a prompt for photoreal image generators. Similar to a palette extractor or outfit planner.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -20,6 +19,7 @@ h1{font:600 34px Georgia,"Times New Roman",serif;margin:0}
 .row input[type=text]{flex:1;min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font:16px -apple-system,system-ui,sans-serif}
 .pc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.fld{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:16px -apple-system,system-ui,sans-serif}
 .cd{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:var(--card);display:grid;gap:6px}
 .cd i,#notes i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(128,128,128,.5);margin-right:4px;vertical-align:middle}
 .pc select{font:14px -apple-system,system-ui,sans-serif;padding:4px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
@@ -71,20 +71,34 @@ img#out{width:100%;border-radius:14px;border:1px solid var(--line)}
 </section>
 <section id="s3" hidden>
 <img id="out" alt="Outfit board with labelled pieces and a colour percentage breakdown">
+<label class="small"><input type="checkbox" id="lay" checked> Photo-collage layout (full body, three close-ups, colour panel)</label>
 <p class="mut small">Tap a colour dot to change what each piece is wearing.</p>
 <div id="ed"></div>
 <p id="warn" class="small" role="status"></p>
 <div id="notes" class="small"></div>
-<button class="btn" id="five">Show five calm outfit suggestions</button>
-<div id="fv" class="small"></div>
-<label class="small"><input type="checkbox" id="lay" checked> Photo-collage layout (full body, three close-ups, colour panel)</label>
-<button class="btn" id="shuf">Shuffle colours</button>
+
 <details><summary class="small">Photorealistic prompt (paste it into an image generator)</summary><textarea id="pr" readonly rows="8" style="width:100%;margin:8px 0;font:14px/1.4 inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);box-sizing:border-box"></textarea><button class="btn" id="cp">Copy prompt</button><a class="btn" id="dl" href="https://deepai.org/machine-learning-model/text2img#generate-textarea" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-top:8px">Copy prompt and open DeepAI</a>
 <a class="btn" id="dl2" href="https://chatgpt.com/" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-top:8px">Copy prompt and open ChatGPT</a>
 <a class="btn" id="dl3" href="https://app.leonardo.ai/" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-top:8px">Copy prompt and open Leonardo.ai</a>
 <a class="btn" id="dl4" href="https://notegpt.io/gpt-image-2" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-top:8px">Copy prompt and open NoteGPT</a>
 <a class="btn" id="dl5" href="https://copilot.microsoft.com/" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-top:8px">Copy prompt and open Microsoft Copilot</a>
 <p class="mut small">Every link copies the prompt first. ChatGPT and Copilot also open with the prompt already typed in; on the others, paste it into the prompt box. On DeepAI choose the Photography style, and on Leonardo pick a GPT Image model, then tap Generate.</p></details>
+<details id="dp"><summary class="small">Photorealistic image with DeepAI (needs your DeepAI API key)</summary>
+<p class="mut small">DeepAI’s API needs a DeepAI Pro key. Paste yours here: it stays in this browser and is sent only to DeepAI. Don’t tick “remember” on a shared computer. This works from your own GitHub page, not inside Claude.</p>
+<input id="dk" class="fld" type="password" placeholder="DeepAI API key" autocomplete="off">
+<label class="small"><input type="checkbox" id="dks"> Remember the key in this browser</label>
+<select id="dq" class="fld"><option value="standard">Standard</option><option value="hd">HD</option><option value="genius" selected>Genius (photography)</option><option value="super_genius">Super Genius 2K</option></select>
+<p class="mut small">Optional: your own background or photo. DeepAI will build the man into it.</p>
+<input id="db" class="fld" type="file" accept="image/*">
+<select id="dm" class="fld"><option value="bg">The photo is a background with nobody in it</option><option value="person">The photo shows a person: change only the clothes</option></select>
+<button class="btn pri" id="dgo">Generate the photo with DeepAI</button>
+<p id="dst" class="small" role="status"></p>
+<img id="dimg" alt="Photo from DeepAI" hidden style="width:100%;border-radius:14px">
+<p class="mut small">The board then uses this photo for the full-body shot and the three close-ups. If a close-up misses the right spot, adjust it:</p>
+<label class="small">Chest close-up <input id="c1" type="range" min="5" max="95" value="26"></label>
+<label class="small">Wrist close-up <input id="c2" type="range" min="5" max="95" value="52"></label>
+<label class="small">Feet close-up <input id="c3" type="range" min="5" max="95" value="88"></label>
+</details>
 <p class="mut small">Press and hold the image to save it or share it. The figure is a paper-doll mannequin: garment layers stacked in order and recoloured in code, with percentages counted from the visible pixels.</p>
 </section>
 </main>
@@ -159,9 +173,10 @@ function planOld(pal,st,neu,off){
 
 const WT={outerwear:30,top:22,layer:15,bottom:30,shoes:8,belt:2,tie:3,accessory:2,headwear:4};
 function shares(ps,cnt){const ho=ps.some(p=>p.cat=='outerwear'),G=[];
- for(const p of ps){let w=cnt?(cnt[p.id]||0):(WT[p.cat]||2);const l=lab(fromHex(p.hex)),g=G.find(g=>dE(g.l,l)<5);if(g)g.w+=w;else G.push({name:p.cn,hex:p.hex,l,w})}
+ for(const p of ps){let w=cnt?(cnt[p.id]||0):(WT[p.cat]||2);const l=lab(fromHex(p.hex)),g=G.find(g=>dE(g.l,l)<5);if(g)g.w+=w;else G.push({name:p.cn,hex:p.hex,l,w,add:p.added})}
  const T=G.reduce((a,g)=>a+g.w,0);G.forEach(g=>{g.raw=g.w/T*100;g.pct=Math.floor(g.raw)});
  const r=100-G.reduce((a,g)=>a+g.pct,0);[...G].sort((a,b)=>(b.raw-b.pct)-(a.raw-a.pct)).slice(0,r).forEach(g=>g.pct++);
+ for(let n=0;n<30;n++){const lo=G.find(g=>!g.add&&g.pct<6),hi=[...G].sort((a,b)=>b.pct-a.pct)[0];if(!lo||hi.pct<=7)break;const d=Math.min(6-lo.pct,hi.pct-6);lo.pct+=d;hi.pct-=d}
  return G.sort((a,b)=>b.pct-a.pct)}
 function solve(d,h,g,lo,hi){const ix=d.map((_,i)=>i).sort((a,b)=>d[a]-d[b]),o=[...d];let pv=lo-h-g;for(const i of ix){o[i]=Math.max(d[i],pv+h+g);pv=o[i]}let lim=hi;for(const i of [...ix].reverse()){o[i]=Math.min(o[i],lim);lim=o[i]-h-g}return o}
 
@@ -233,9 +248,9 @@ function applySerene(out,pal,st,nj,neu){const R=pal.map(c=>({c,...readout(c)})),
  const[D,S1,S2]=F,A=flash[0]?K(flash[0]):null,byL=[...F].sort((a,b)=>lum(fromHex(a.hex))-lum(fromHex(b.hex))),dk=byL[0],lt=byL[byL.length-1],cz=st=='Chic',
  M=cz?{outerwear:D,bottom:D,top:S1,tie:S2,scarf:S2,collar:S1,pocket:S1}:nj?{top:D,collar:S2,bottom:S1,tie:S2,scarf:S2}:{outerwear:D,top:S1,bottom:S2,tie:S2,scarf:S2,collar:S1,pocket:S1};
  M.socks=M.watch=M.belt=M.bracelet=dk;M.drape=S1;const sp=out.find(p=>p.id=='shoes');M.shoes=sp&&sp.v==5?lt:dk;
- const cand=['drape','pocket','scarf','watch','bracelet','socks'].filter(id=>out.some(p=>p.id==id)),as=A&&cand[Math.floor(Math.random()*cand.length)];if(as)M[as]=A;
+ const cand=['drape','scarf','top','pocket','watch','bracelet','socks'].filter(id=>out.some(p=>p.id==id)),as=A&&cand[0];flash.slice(1).forEach((f,i)=>{if(cand[i+1])M[cand[i+1]]=K(f)});if(as)M[as]=A;
  out.forEach(p=>{const m=M[p.id];if(m)Object.assign(p,{hex:m.hex,cn:m.cn,added:m.added})});
- out.info={R,F,A,as,added,D,S1,S2,left:flash.slice(1).map(r=>r.c.name),allFlash:!calm.length}}
+ out.info={R,F,A,as,added,D,S1,S2,left:flash.slice(cand.length).map(r=>r.c.name),allFlash:!calm.length}}
 function notes(){const el=$('#notes'),I=cur.info;if(!I){el.innerHTML='';return}
  const rows=I.R.map(r=>`${hex(r.c.rgb)}: ${r.temp}, ${r.val}, ${r.sat}${r.flashy?' (too flashy to lead, accent only)':''}`),accP=I.as&&cur.find(p=>p.id==I.as),
  why=I.allFlash?`These colours cannot be made serene at full strength. The closest calm alternative is a foundation of ${I.F.map(f=>f.cn).join(', ')}, with ${I.A.cn} used once as a small accent.`:I.A?`Your ${I.A.cn} is the flashiest colour here, so it is the accent only${accP?` (${accP.name.toLowerCase()})`:''}. The dominant tone is ${I.D.cn}, supported by ${I.S1.cn} and ${I.S2.cn}.`:`No colour here is flashy, so ${I.D.cn} leads, supported by ${I.S1.cn} and ${I.S2.cn}.`,
@@ -246,11 +261,30 @@ function five(){if(!pal.length)return;const el=$('#fv'),used=new Set();el.innerH
  for(let i=0;i<5;i++){const ps=plan(pal,style,$('#neu').checked,i);let n;do{n=NM[Math.floor(Math.random()*NM.length)]}while(used.has(n));used.add(n);
   const sh=shares(ps),I=ps.info,main=['outerwear','top','bottom','shoes'].map(id=>ps.find(p=>p.id==id)).filter(Boolean),acc=ps.find(p=>I&&p.id==I.as)||ps.find(p=>['pocket','scarf','tie','watch'].includes(p.id)),d=document.createElement('div');d.className='cd';
   d.innerHTML=`<b>${n}</b><span>${[...main,acc].filter(Boolean).map(p=>`<i style='background:${p.hex}'></i>${p.name} (${p.hex})`).join('<br>')}</span><span>${sh.slice(0,4).map(s=>`${s.hex} about ${s.pct||1}%`).join(', ')}</span>${I?`<span>${I.added.length?`Bridge colours: ${I.added.join(', ')}. `:''}${I.D.cn} on the largest pieces keeps the contrast gentle.</span>`:''}`;
-  const b=document.createElement('button');b.className='btn';b.textContent='Use this outfit';b.onclick=()=>{cur=ps;paint();$('#out').scrollIntoView({behavior:'smooth'})};d.appendChild(b);el.appendChild(d)}}
+  const b=document.createElement('button');b.className='btn';b.textContent='Use this outfit';b.onclick=()=>{cur=ps;PH=null;paint();$('#out').scrollIntoView({behavior:'smooth'})};d.appendChild(b);el.appendChild(d)}}
 function noSw(){return season=='Summer'||(['Spring','Autumn'].includes(season)&&!$('#os').checked)}
 function noJk(st){return season=='Summer'||(['Spring','Autumn'].includes(season)&&!$('#oj').checked)||($('#nj').checked&&st!='Chic')}
 function tl(st){const L=TOP[st];if(noSw())return L.filter(a=>[0,3,5].includes(a[1]));if($('#nj').checked&&st!='Chic')return L.filter(a=>a[1]!=0&&a[1]!=5);return L}
 function vars(p){const m=CAT[p.id];if(!m)return null;const L=m[style];return p.id=='top'&&noSw()?L.filter(a=>[0,3,5].includes(a[1])):L}
+let PH=null,CY=[.26,.52,.88];
+function fbPrompt(sc){const L=cur.map(p=>`${nc(p.name)} in ${p.hex}`).join('; ');return `Photorealistic full-body fashion photograph of a handsome man in his 30s with wavy hair, standing relaxed, head to shoes fully visible, ${sc?'on granite steps in front of a limestone building, ':''}soft warm natural light, shallow depth of field, old-money classic menswear, no hats. He wears: ${L}.${cur.some(p=>p.id=='outerwear')?'':' No jacket or coat.'} Match each HEX colour code exactly.${season!='Any'?` Season: ${season}.`:''}`}
+async function dpGo(){const st=$('#dst'),key=$('#dk').value.trim(),f=$('#db').files[0],q=$('#dq').value;
+ if(!cur){st.textContent='Create an outfit first.';return}
+ if(!key){st.textContent='Enter your DeepAI API key first.';return}
+ try{if($('#dks').checked)localStorage.setItem('dpk',key);else localStorage.removeItem('dpk')}catch(e){}
+ const fd=new FormData();let url='https://api.deepai.org/api/text2img';
+ if(f){url='https://api.deepai.org/api/image-editor';fd.append('image',f);fd.append('text',($('#dm').value=='bg'?'Keep this background exactly as it is and add the man into it. ':'Keep this person, pose and background exactly the same and change only the clothing. ')+fbPrompt(false))}
+ else{fd.append('text',fbPrompt(true));fd.append('width',q=='standard'?'576':'832');fd.append('height',q=='standard'?'1024':'1216');fd.append('negative_prompt','blurry, cartoon, illustration, deformed, extra limbs, hat, cap, text, watermark')}
+ if(q=='genius'||q=='super_genius'||(q=='hd'&&!f))fd.append('image_generator_version',q);
+ if(q=='genius'&&!f)fd.append('genius_preference','photography');
+ st.textContent='Generating. This can take up to a minute.';
+ try{const r=await fetch(url,{method:'POST',headers:{'api-key':key},body:fd}),j=await r.json();
+  if(!r.ok||!j.output_url){st.textContent='DeepAI replied: '+(j.err||j.status||r.status)+'. A 401 means the key is missing or invalid, or the quota is used up.';return}
+  const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{PH=im;$('#lay').checked=true;paint();$('#dimg').hidden=true;st.textContent='Done. Press and hold the board to save it.';$('#out').scrollIntoView({behavior:'smooth'})};
+  im.onerror=()=>{$('#dimg').src=j.output_url;$('#dimg').hidden=false;st.textContent='The photo is ready, but DeepAI does not let this page read it, so the board can’t be built. Press and hold the photo to save it.'};
+  im.src=j.output_url}
+ catch(e){st.textContent='Couldn’t reach DeepAI. Check your key and connection. This only works from your own GitHub page, not inside Claude.'}}
 const nc=s=>s.replace(/\b(navy|camel|white|black|brown|gr[ae]y|cream|ivory|beige|tan|red|blue|green|yellow|orange|burgundy|olive|sage|teal|mustard|terracotta|charcoal|oatmeal|stone|sand)\b/gi,'').replace(/\s+/g,' ').trim();
 function aiPrompt(){const sh=shares(cur,LC),L=cur.map(p=>`${nc(p.name)} in ${p.hex}`).join('; ');
  return `Photorealistic editorial fashion collage, portrait 2:3, warm natural light, shallow depth of field, old-money classic menswear, no hats. LEFT HALF: full-body shot of a handsome man in his 30s with wavy hair, standing relaxed on granite steps in front of a limestone building with a dark wooden door, one hand in his pocket. He wears: ${L}.${cur.some(p=>p.id=='outerwear')?'':' No jacket or coat.'} RIGHT HALF, three stacked close-up photos separated by thin light borders: (1) upper chest with collar, lapel and neck piece; (2) front arm and wrist with sleeve cuff and watch; (3) feet with trouser hem, socks and shoes. Bottom of the right half: a dark panel with round colour swatches and these labels: ${sh.map(s=>`${s.hex} (about ${s.pct||1}%)`).join(', ')}. Match each HEX colour code exactly.${season!='Any'?` Season: ${season}; clothing, fabrics and light suited to it.`:''} Style: ${style}, classy and traditional.`}
@@ -260,10 +294,10 @@ function collage(pal,ps,style){
  const fit=(s,w,sz,wt)=>{while(sz>13){x.font=`${wt} ${sz}px ${SANS}`;if(x.measureText(s).width<=w)break;sz--}return`${wt} ${sz}px ${SANS}`};
  const fg=document.createElement('canvas');fg.width=W;fg.height=H;const cnt=paperDoll(fg.getContext('2d'),ps,{x:0,y:0});
  x.fillStyle='#e6dccb';x.fillRect(0,0,1200,1800);
- x.drawImage(fg,176,0,348,1050,0,0,596,1800);
+ if(PH){const iw=PH.width,ih=PH.height,s=Math.max(596/iw,1800/ih),sw=596/s,sh=1800/s;x.drawImage(PH,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,596,1800)}else x.drawImage(fg,176,0,348,1050,0,0,596,1800);
  x.fillStyle='rgba(0,0,0,.45)';x.font=`600 20px ${SERIF}`;x.textAlign='left';x.fillText('Palette Fit · '+style+(season!='Any'?' · '+season:''),24,1772);
  [[[200,110,300,221],['outerwear','top','collar','drape','tie','scarf','pocket']],[[100,380,300,221],['outerwear','top','collar','watch','bracelet']],[[175,800,340,251],['bottom','socks','shoes']]].forEach(([r,ids],i)=>{
-  const y=i*446;x.drawImage(fg,r[0],r[1],r[2],r[3],604,y,596,440);
+  const y=i*446;if(PH){const cw=PH.width*.6,chh=cw/1.355,cy=Math.min(Math.max(CY[i]*PH.height-chh/2,0),PH.height-chh);x.drawImage(PH,PH.width*.2,cy,cw,chh,604,y,596,440)}else x.drawImage(fg,r[0],r[1],r[2],r[3],604,y,596,440);
   x.fillStyle='rgba(15,10,6,.55)';x.fillRect(604,y+396,596,44);
   const t=ps.filter(p=>ids.includes(p.id)).map(p=>p.name).join(' · ');x.font=fit(t,560,20,400);x.fillStyle='#f3ead9';x.fillText(t,620,y+425)});
  x.fillStyle='#1d1712';x.fillRect(604,1338,596,462);
@@ -329,7 +363,7 @@ function draw(pal,ps,style){
  x.save();rr(60,1455,1080,56,10);x.clip();let bx=60;
  sh2.forEach(s=>{const w=1080*s.pct/100;x.fillStyle=s.hex;x.fillRect(bx,1455,w,56);if(s.pct>=6)T(s.pct+'%',bx+w/2,1492,`700 22px ${SANS}`,light(s.hex)?'#000':'#fff','center');bx+=w});x.restore();
  sh2.forEach((s,i)=>{const lx=60+(i%3)*360,ly=1570+Math.floor(i/3)*44;dot(lx+14,ly,14,s.hex);x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=1.5;x.stroke();const t=`${lb(s.name,s.hex)} · ${s.pct||'<1'}%`;T(t,lx+38,ly+7,fit(t,310,20,400),'#111')});
- T('Colour share by visible pixels on the mannequin',60,1740,`400 18px ${SANS}`,'#6b675f');T('Palette Fit',1140,1740,`600 18px ${SERIF}`,'#6b675f','right');
+ T('Colour proportions: each of your colours gets at least 6%',60,1740,`400 18px ${SANS}`,'#6b675f');T('Palette Fit',1140,1740,`600 18px ${SERIF}`,'#6b675f','right');
  return cv}
 
 let pal=[],style='Chic',cur=null,off=0,LC=null,season='Any';
@@ -337,11 +371,11 @@ function parse(s){const cx=document.createElement('canvas').getContext('2d'),one
  for(const t of s.split(/[,;]+/)){const h=one(t);if(h)out.push(h);else if(t.trim()){const w=t.trim().split(' ').map(one);if(w.length>1&&w.every(Boolean))out.push(...w);else bad.push(t.trim())}}return{out,bad}}
 function addTyped(){const r=parse($('#txt').value);let n=0;for(const h of r.out){if(pal.length>=6)break;const rgb=fromHex(h);pal.push({rgb,name:nameOf(rgb),share:.1,typed:true});n++}
  $('#txt').value='';$('#msg').textContent=r.bad.length?`Couldn’t understand: ${r.bad.join(', ')}. Try a colour name or a HEX code like #1F2A44.`:(r.out.length>n?'The palette is full (6 colours max).':'');if(pal.length)sw()}
-function make(){if(!pal.length)return;cur=plan(pal,style,$('#neu').checked,off);paint()}
+function make(){if(!pal.length)return;PH=null;cur=plan(pal,style,$('#neu').checked,off);paint()}
 function paint(){$('#out').src=($('#lay').checked?collage:draw)(pal,cur,style).toDataURL('image/png');$('#s3').hidden=false;edit();notes();$('#pr').value=aiPrompt()}
 function edit(){const el=$('#ed');el.innerHTML='';const opts=pal.map(c=>({hex:hex(c.rgb),cn:c.name,added:false}));if($('#neu').checked)opts.push({hex:'#F5F5F0',cn:'White',added:true},{hex:'#4A3426',cn:'Dark brown',added:true});
- [...cur].sort((a,b)=>a.y-b.y).forEach(p=>{const r=document.createElement('div');r.className='pc';r.innerHTML=`<span>${p.name}</span><span class="dots"></span>`;const d=r.lastChild,vs=vars(p);if(vs){const sl=document.createElement('select');vs.forEach(([l,v])=>{const o=document.createElement('option');o.value=v;o.textContent=l;o.selected=v==p.v;sl.appendChild(o)});sl.setAttribute('aria-label',`${p.name} style`);sl.onchange=()=>{const q=vs.find(a=>a[1]==+sl.value);p.v=q[1];p.name=q[0];p.mat=typeof q[2]=='string'?q[2]:p.mat;paint()};r.firstChild.after(sl)}
-  opts.forEach(o=>{const b=document.createElement('button');b.style.background=o.hex;b.setAttribute('aria-label',`${p.name}: ${o.cn}`);b.setAttribute('aria-pressed',o.hex==p.hex);b.onclick=()=>{Object.assign(p,{hex:o.hex,cn:o.cn,added:o.added});paint()};d.appendChild(b)});el.appendChild(r)});
+ [...cur].sort((a,b)=>a.y-b.y).forEach(p=>{const r=document.createElement('div');r.className='pc';r.innerHTML=`<span>${p.name}</span><span class="dots"></span>`;const d=r.lastChild,vs=vars(p);if(vs){const sl=document.createElement('select');vs.forEach(([l,v])=>{const o=document.createElement('option');o.value=v;o.textContent=l;o.selected=v==p.v;sl.appendChild(o)});sl.setAttribute('aria-label',`${p.name} style`);sl.onchange=()=>{const q=vs.find(a=>a[1]==+sl.value);p.v=q[1];p.name=q[0];p.mat=typeof q[2]=='string'?q[2]:p.mat;PH=null;paint()};r.firstChild.after(sl)}
+  opts.forEach(o=>{const b=document.createElement('button');b.style.background=o.hex;b.setAttribute('aria-label',`${p.name}: ${o.cn}`);b.setAttribute('aria-pressed',o.hex==p.hex);b.onclick=()=>{Object.assign(p,{hex:o.hex,cn:o.cn,added:o.added});PH=null;paint()};d.appendChild(b)});el.appendChild(r)});
  const un=pal.filter(c=>!cur.some(p=>dE(lab(fromHex(p.hex)),lab(c.rgb))<5));$('#warn').textContent=un.length?`Not used right now: ${un.map(c=>c.name).join(', ')}`:'All your colours are in this outfit.'}
 function sw(){const el=$('#sw');el.innerHTML='';pal.forEach((c,i)=>{const b=document.createElement('button'),h=hex(c.rgb);b.setAttribute('aria-label',`Remove ${h}`);b.innerHTML=`<i style="background:${h}"></i><b>${h}</b>`;b.onclick=()=>{if(pal.length>1){pal.splice(i,1);sw()}};el.appendChild(b)});$('#s2').hidden=!pal.length;if(cur)make()}
 function load(f){if(!f)return;const u=URL.createObjectURL(f),im=new Image();
@@ -365,22 +399,14 @@ $('#pv').onclick=e=>{if(pal.length>=6)return;const c=$('#pv'),r=c.getBoundingCli
  const d=c.getContext('2d').getImageData(Math.max(0,px-2),Math.max(0,py-2),5,5).data,s=[0,0,0],n=d.length/4;for(let i=0;i<n;i++)for(let q=0;q<3;q++)s[q]+=d[i*4+q];
  const rgb=s.map(v=>v/n/255);pal.push({rgb,name:nameOf(rgb),share:.05});sw()};
 $('#sty').onclick=e=>{const b=e.target.closest('button');if(!b)return;style=b.dataset.s;[...$('#sty').children].forEach(k=>k.setAttribute('aria-pressed',k==b));if(cur)make()};
-$('#go').onclick=()=>{off=0;make();$('#s3').scrollIntoView({behavior:'smooth'})};$('#shuf').onclick=()=>{off++;make()};$('#neu').onchange=()=>{if(cur)make()};$('#lay').onchange=()=>{if(cur)paint()};$('#nj').onchange=()=>{if(cur)make()};$('#sr').onchange=()=>{if(cur)make()};$('#ssn').onclick=e=>{const b=e.target.closest('button');if(!b)return;season=b.dataset.s;$('#opt').hidden=!['Spring','Autumn'].includes(season);[...$('#ssn').children].forEach(k=>k.setAttribute('aria-pressed',k==b));if(cur)make()};$('#five').onclick=five;$('#oj').onchange=$('#os').onchange=()=>{if(cur)make()};$('#cp').onclick=async()=>{const t=$('#pr');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}};$('#dl').onclick=()=>{const t=$('#pr');try{navigator.clipboard.writeText(t.value).catch(()=>{t.select();document.execCommand('copy')})}catch(e){t.select();document.execCommand('copy')}};
+$('#go').onclick=()=>{off=0;make();$('#s3').scrollIntoView({behavior:'smooth'})};$('#neu').onchange=()=>{if(cur)make()};$('#lay').onchange=()=>{if(cur)paint()};$('#nj').onchange=()=>{if(cur)make()};$('#sr').onchange=()=>{if(cur)make()};$('#ssn').onclick=e=>{const b=e.target.closest('button');if(!b)return;season=b.dataset.s;$('#opt').hidden=!['Spring','Autumn'].includes(season);[...$('#ssn').children].forEach(k=>k.setAttribute('aria-pressed',k==b));if(cur)make()};$('#oj').onchange=$('#os').onchange=()=>{if(cur)make()};$('#cp').onclick=async()=>{const t=$('#pr');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}};$('#dl').onclick=()=>{const t=$('#pr');try{navigator.clipboard.writeText(t.value).catch(()=>{t.select();document.execCommand('copy')})}catch(e){t.select();document.execCommand('copy')}};
 const cpy=()=>{const t=$('#pr');try{navigator.clipboard.writeText(t.value).catch(()=>{t.select();document.execCommand('copy')})}catch(e){t.select();document.execCommand('copy')}};
 $('#dl2').onclick=()=>{cpy();$('#dl2').href='https://chatgpt.com/?q='+encodeURIComponent('Create an image: '+$('#pr').value)};
 $('#dl3').onclick=cpy;$('#dl4').onclick=cpy;
+try{const k=localStorage.getItem('dpk');if(k){$('#dk').value=k;$('#dks').checked=true}}catch(e){}
+$('#dgo').onclick=dpGo;
+['c1','c2','c3'].forEach((id,i)=>{$('#'+id).onchange=()=>{CY[i]=$('#'+id).value/100;if(PH)paint()}});
 $('#dl5').onclick=()=>{cpy();$('#dl5').href='https://copilot.microsoft.com/?q='+encodeURIComponent('Create an image: '+$('#pr').value)};$('#add').onclick=addTyped;$('#txt').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();addTyped()}};
-</script>
-<script>
-(()=>{const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d'),s=180/64,
-r=(x,y,w,h,rd,f)=>{g.fillStyle=f;g.beginPath();g.roundRect?g.roundRect(x*s,y*s,w*s,h*s,rd*s):g.rect(x*s,y*s,w*s,h*s);g.fill()};
-r(0,0,64,64,14,'#1d1712');r(8,8,24,48,4,'#e6dccb');
-g.fillStyle='#c8a27c';g.beginPath();g.arc(20*s,19*s,4.5*s,0,7);g.fill();
-r(14,25,12,15,3,'#6b4a35');r(15,40,4.5,14,1,'#2a1f18');r(20.5,40,4.5,14,1,'#2a1f18');
-r(36,8,20,11,3,'#8a6a4f');r(36,22,20,11,3,'#b98a52');r(36,36,20,11,3,'#5c4033');
-[['#e1ad01',39],['#c8a27c',46],['#3b2418',53]].forEach(([f,x])=>{g.fillStyle=f;g.beginPath();g.arc(x*s,52*s,3*s,0,7);g.fill()});
-const u=c.toDataURL('image/png');
-['icon','apple-touch-icon'].forEach(rel=>{const l=document.createElement('link');l.rel=rel;l.href=u;l.sizes='180x180';document.head.appendChild(l)});})();
 </script>
 </body>
 </html>
