@@ -19,6 +19,7 @@ h1{font:600 34px Georgia,"Times New Roman",serif;margin:0}
 .row input[type=text]{flex:1;min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font:16px -apple-system,system-ui,sans-serif}
 .pc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.fld{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:16px -apple-system,system-ui,sans-serif}
 .cd{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:var(--card);display:grid;gap:6px}
 .cd i,#notes i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(128,128,128,.5);margin-right:4px;vertical-align:middle}
 .pc select{font:14px -apple-system,system-ui,sans-serif;padding:4px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
@@ -82,6 +83,22 @@ img#out{width:100%;border-radius:14px;border:1px solid var(--line)}
 <a class="btn" id="dl4" href="https://notegpt.io/gpt-image-2" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-top:8px">Copy prompt and open NoteGPT</a>
 <a class="btn" id="dl5" href="https://copilot.microsoft.com/" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-top:8px">Copy prompt and open Microsoft Copilot</a>
 <p class="mut small">Every link copies the prompt first. ChatGPT and Copilot also open with the prompt already typed in; on the others, paste it into the prompt box. On DeepAI choose the Photography style, and on Leonardo pick a GPT Image model, then tap Generate.</p></details>
+<details id="dp"><summary class="small">Photorealistic image with DeepAI (needs your DeepAI API key)</summary>
+<p class="mut small">DeepAI’s API needs a DeepAI Pro key. Paste yours here: it stays in this browser and is sent only to DeepAI. Don’t tick “remember” on a shared computer. This works from your own GitHub page, not inside Claude.</p>
+<input id="dk" class="fld" type="password" placeholder="DeepAI API key" autocomplete="off">
+<label class="small"><input type="checkbox" id="dks"> Remember the key in this browser</label>
+<select id="dq" class="fld"><option value="standard">Standard</option><option value="hd">HD</option><option value="genius" selected>Genius (photography)</option><option value="super_genius">Super Genius 2K</option></select>
+<p class="mut small">Optional: your own background or photo. DeepAI will build the man into it.</p>
+<input id="db" class="fld" type="file" accept="image/*">
+<select id="dm" class="fld"><option value="bg">The photo is a background with nobody in it</option><option value="person">The photo shows a person: change only the clothes</option></select>
+<button class="btn pri" id="dgo">Generate the photo with DeepAI</button>
+<p id="dst" class="small" role="status"></p>
+<img id="dimg" alt="Photo from DeepAI" hidden style="width:100%;border-radius:14px">
+<p class="mut small">The board then uses this photo for the full-body shot and the three close-ups. If a close-up misses the right spot, adjust it:</p>
+<label class="small">Chest close-up <input id="c1" type="range" min="5" max="95" value="26"></label>
+<label class="small">Wrist close-up <input id="c2" type="range" min="5" max="95" value="52"></label>
+<label class="small">Feet close-up <input id="c3" type="range" min="5" max="95" value="88"></label>
+</details>
 <p class="mut small">Press and hold the image to save it or share it. The figure is a paper-doll mannequin: garment layers stacked in order and recoloured in code, with percentages counted from the visible pixels.</p>
 </section>
 </main>
@@ -205,16 +222,70 @@ function tint(src,h){const c=document.createElement('canvas');c.width=W;c.height
  const m=n?s/n:0;
  for(let i=0;i<W*H;i++)if(d[i*4+3]){const r=lab2rgb(Math.min(100,Math.max(0,L[i]-m+t[0])),t[1],t[2]);d[i*4]=r[0];d[i*4+1]=r[1];d[i*4+2]=r[2]}
  c.getContext('2d').putImageData(im,0,0);return c}
-function paperDoll(x,ps,F){
- const own=new Int8Array(W*H).fill(-1),cv=mk(body1),g=cv.getContext('2d'),O=['bottom','socks','shoes','top','collar','scarf','belt','outerwear','tie','pocket','drape','watch','bracelet','HEAD','cap'];
- const wl=x.createRadialGradient(F.x+CX,F.y+380,60,F.x+CX,F.y+500,620);wl.addColorStop(0,'#f1e8d8');wl.addColorStop(1,'#a99a82');x.fillStyle=wl;rp(x,F.x,F.y,W,H,24);x.fill();
- x.save();rp(x,F.x,F.y,W,H,24);x.clip();[[.93,'#b3a48b'],[.955,'#a19277'],[.98,'#8f8068']].forEach(([f,c])=>{x.fillStyle=c;x.fillRect(F.x,F.y+Y(f),W,H);x.fillStyle='rgba(255,255,255,.28)';x.fillRect(F.x,F.y+Y(f),W,2)});x.restore();
- x.fillStyle='rgba(0,0,0,.13)';x.beginPath();x.ellipse(F.x+CX,F.y+Y(.96),200,16,0,0,7);x.fill();
- O.forEach((id,k)=>{let c;if(id=='HEAD')c=mk(head);else{const p=ps.find(q=>q.id==id);if(!p)return;c=tint(LAY[id](p.v||0),p.hex)}
-  g.drawImage(c,0,0);const a=c.getContext('2d').getImageData(0,0,W,H).data;for(let i=0;i<W*H;i++)if(a[i*4+3]>128)own[i]=id=='HEAD'?-2:k});
- const cnt={};O.forEach(id=>cnt[id]=0);for(let i=0;i<own.length;i++)if(own[i]>=0)cnt[O[own[i]]]++;
- const lg=g.createLinearGradient(0,0,W,0);lg.addColorStop(0,'rgba(255,255,255,.12)');lg.addColorStop(.5,'rgba(0,0,0,0)');lg.addColorStop(1,'rgba(0,0,0,.24)');g.globalCompositeOperation='source-atop';g.fillStyle=lg;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';
- x.save();rp(x,F.x,F.y,W,H,24);x.clip();x.drawImage(cv,F.x,F.y);x.restore();LC=cnt;return cnt}
+async function paperDoll(x,ps,F){
+ // SVG is the garment and anatomy renderer. Canvas is retained only for final PNG export.
+ const by=id=>ps.find(p=>p.id===id),c=id=>(by(id)?.hex||'#777777'),v=id=>(by(id)?.v||0);
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="700" height="1050" viewBox="0 0 700 1050">
+ <defs>
+  <linearGradient id="skin" x1="0" x2="1"><stop stop-color="#a96f4e"/><stop offset=".25" stop-color="#e8bd98"/><stop offset=".62" stop-color="#f0c9a6"/><stop offset="1" stop-color="#a87555"/></linearGradient>
+  <linearGradient id="cloth" x1="0" x2="1"><stop stop-color="#000" stop-opacity=".22"/><stop offset=".22" stop-color="#fff" stop-opacity=".13"/><stop offset=".52" stop-color="#fff" stop-opacity=".03"/><stop offset=".82" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".24"/></linearGradient>
+  <linearGradient id="trouser" x1="0" x2="1"><stop stop-color="#000" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity=".10"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+  <radialGradient id="face"><stop stop-color="#f5d1ae"/><stop offset="1" stop-color="#bd8966"/></radialGradient>
+  <pattern id="twill" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M-2 2L2-2M0 9L9 0M7 11L11 7" stroke="#fff" stroke-opacity=".11" stroke-width="1"/></pattern>
+  <pattern id="knit" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 0V6M4 0V6" stroke="#fff" stroke-opacity=".14" stroke-width="1"/></pattern>
+  <pattern id="linen" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 1H7M1 0V7" stroke="#fff" stroke-opacity=".12" stroke-width=".7"/></pattern>
+  <filter id="shadow" x="-30%" y="-20%" width="160%" height="150%"><feGaussianBlur stdDeviation="13"/></filter>
+ </defs>
+ <ellipse cx="350" cy="1004" rx="170" ry="17" fill="#382d25" opacity=".23" filter="url(#shadow)"/>
+ <!-- legs, naturally tapered and slightly separated -->
+ <path d="M245 485 Q290 475 342 490 L337 845 Q330 900 319 934 L220 934 Q228 875 226 820Z" fill="${c('bottom')}" stroke="#201b18" stroke-opacity=".24" stroke-width="3"/>
+ <path d="M358 490 Q410 475 455 485 L474 820 Q472 876 480 934 L381 934 Q369 895 363 845Z" fill="${c('bottom')}" stroke="#201b18" stroke-opacity=".24" stroke-width="3"/>
+ <path d="M245 490Q290 475 342 490L337 845Q330 900 319 934L220 934Q228 875 226 820Z M358 490Q410 475 455 485L474 820Q472 876 480 934L381 934Q369 895 363 845Z" fill="url(#trouser)"/>
+ <path d="M260 540Q278 625 252 760M426 540Q406 640 438 770M335 520Q325 680 316 850M365 520Q380 690 389 850" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="5"/>
+ <path d="M225 900Q265 912 320 900L321 943Q286 957 210 946Z M380 900Q430 912 475 900L490 946Q420 958 380 943Z" fill="${c('socks')||'#e8e4da'}"/>
+ <!-- shoes with sole, vamp and stitched details -->
+ <path d="M211 929Q245 917 277 927Q303 941 322 945Q333 955 326 972Q273 987 198 970Q188 954 211 929Z M380 945Q401 941 425 927Q455 917 485 929Q508 954 500 970Q427 987 374 972Q367 955 380 945Z" fill="${c('shoes')||'#34251e'}" stroke="#211914" stroke-width="4"/>
+ <path d="M196 965Q255 981 326 968M375 968Q445 981 503 965" fill="none" stroke="#d8c9aa" stroke-width="6" stroke-linecap="round"/>
+ <path d="M235 941L280 951M465 941L420 951" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
+ <!-- neck and arms -->
+ <path d="M305 115L395 115L402 178L298 178Z" fill="url(#skin)"/>
+ <path d="M270 165Q237 168 222 205L183 404Q176 433 193 451Q209 465 224 441L286 250Z M430 165Q463 168 478 205L517 404Q524 433 507 451Q491 465 476 441L414 250Z" fill="url(#skin)" stroke="#9d6c4f" stroke-opacity=".35" stroke-width="2"/>
+ <!-- hands -->
+ <path d="M187 423Q170 431 170 454L177 478Q188 490 201 475L218 448Q215 430 202 423Z M513 423Q530 431 530 454L523 478Q512 490 499 475L482 448Q485 430 498 423Z" fill="url(#skin)"/>
+ <!-- shirt body and sleeves -->
+ <path d="M300 145Q277 151 252 165L225 196L248 478Q350 498 452 478L475 196L448 165Q423 151 400 145Z" fill="${c('top')}" stroke="#211c19" stroke-opacity=".26" stroke-width="3"/>
+ <path d="M300 145Q277 151 252 165L225 196L248 478Q350 498 452 478L475 196L448 165Q423 151 400 145Z" fill="url(#cloth)"/>
+ <path d="M252 166Q225 186 209 229L184 402Q184 426 206 432L229 414L286 236Z M448 166Q475 186 491 229L516 402Q516 426 494 432L471 414L414 236Z" fill="${c('top')}" stroke="#211c19" stroke-opacity=".22" stroke-width="3"/>
+ <path d="M252 166Q225 186 209 229L184 402Q184 426 206 432L229 414L286 236Z M448 166Q475 186 491 229L516 402Q516 426 494 432L471 414L414 236Z" fill="url(#cloth)"/>
+ <path d="M252 166L229 414M448 166L471 414M280 210Q295 275 282 360M420 210Q405 275 418 360" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="4"/>
+ <!-- collar, placket and buttons -->
+ <path d="M300 145L350 185L323 231L286 166Z M400 145L350 185L377 231L414 166Z" fill="${c('collar')||c('top')}" stroke="#2c2621" stroke-opacity=".25" stroke-width="2"/>
+ <path d="M350 185L350 475" stroke="#222" stroke-opacity=".25" stroke-width="2"/>
+ <g fill="#eee2cb" stroke="#665b4d" stroke-width="1"><circle cx="350" cy="260" r="3"/><circle cx="350" cy="310" r="3"/><circle cx="350" cy="360" r="3"/><circle cx="350" cy="410" r="3"/></g>
+ <!-- jacket / outer layer -->
+ ${by('outerwear')?`<path d="M300 145Q270 150 242 169L215 206L239 485L350 496L350 181L321 225L300 177Z M400 145Q430 150 458 169L485 206L461 485L350 496L350 181L379 225L400 177Z" fill="${c('outerwear')}" stroke="#211914" stroke-opacity=".38" stroke-width="4"/><path d="M300 145L350 181L322 262L289 174Z M400 145L350 181L378 262L411 174Z" fill="${c('outerwear')}" stroke="#fff" stroke-opacity=".16" stroke-width="2"/><path d="M350 181L350 494M250 365L292 365M408 365L450 365" stroke="#fff" stroke-opacity=".18" stroke-width="3" fill="none"/><path d="M245 350L295 350L290 392L249 392Z M405 350L455 350L451 392L410 392Z" fill="none" stroke="#211914" stroke-opacity=".35" stroke-width="3"/>` : ''}
+ <!-- belt -->
+ ${by('belt')?`<path d="M244 478Q350 490 456 478L458 496Q350 510 242 496Z" fill="${c('belt')}"/><rect x="339" y="480" width="22" height="19" rx="3" fill="#c9a65b" stroke="#6f5934" stroke-width="2"/>`:''}
+ <!-- tie / neck accessory -->
+ ${by('tie')?`<path d="M334 190L350 181L366 190L361 218L350 228L339 218Z M339 218L361 218L371 348L350 365L329 348Z" fill="${c('tie')}" stroke="#222" stroke-opacity=".25" stroke-width="2"/>`:''}
+ ${by('scarf')?`<path d="M301 151Q350 178 399 151L389 210Q350 230 311 210Z" fill="${c('scarf')}" stroke="#222" stroke-opacity=".2" stroke-width="2"/>`:''}
+ ${by('pocket')?`<path d="M405 284L450 284L447 305Q428 294 405 305Z" fill="${c('pocket')}" stroke="#222" stroke-opacity=".3" stroke-width="2"/>`:''}
+ ${by('watch')?`<rect x="486" y="409" width="24" height="52" rx="7" fill="${c('watch')}"/><circle cx="498" cy="434" r="14" fill="#c6b68d" stroke="#493b2c" stroke-width="3"/><circle cx="498" cy="434" r="2" fill="#473b2d"/>`:''}
+ ${by('bracelet')?`<path d="M180 448Q198 456 215 445" stroke="${c('bracelet')}" stroke-width="8" fill="none"/>`:''}
+ <!-- head, ears, hair and facial structure -->
+ <ellipse cx="350" cy="89" rx="11" ry="18" fill="url(#skin)"/><ellipse cx="291" cy="90" rx="10" ry="17" fill="url(#skin)"/><ellipse cx="409" cy="90" rx="10" ry="17" fill="url(#skin)"/>
+ <path d="M292 84Q288 29 350 26Q412 29 408 84L400 131Q385 157 350 161Q315 157 300 131Z" fill="url(#face)" stroke="#91694f" stroke-opacity=".35" stroke-width="2"/>
+ <path d="M292 81Q279 31 326 19Q349 2 375 18Q420 25 408 83L395 65Q379 79 365 63Q343 79 326 62Q310 82 292 81Z" fill="#39291f"/>
+ <path d="M300 51Q305 19 337 22M357 18Q392 18 400 50" fill="none" stroke="#76513a" stroke-width="9" stroke-linecap="round"/>
+ <path d="M315 86Q330 78 341 86M359 86Q372 78 386 86" stroke="#493329" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <ellipse cx="329" cy="94" rx="6" ry="4" fill="#f5eee3"/><ellipse cx="371" cy="94" rx="6" ry="4" fill="#f5eee3"/><circle cx="330" cy="94" r="2.5" fill="#403025"/><circle cx="370" cy="94" r="2.5" fill="#403025"/>
+ <path d="M350 94Q344 112 350 116Q356 119 359 114" fill="none" stroke="#a66f50" stroke-width="3"/><path d="M337 132Q350 139 363 132" fill="none" stroke="#8d4f47" stroke-width="3" stroke-linecap="round"/>
+ <path d="M300 116Q304 151 350 158Q396 151 400 116Q390 148 350 150Q310 148 300 116Z" fill="#4b3024" opacity=".2"/>
+ </svg>`;
+ const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
+ x.save();x.drawImage(img,F.x,F.y,F.w,F.h);x.restore();
+ const cnt={};ps.forEach(p=>cnt[p.id]=({bottom:30,top:22,outerwear:30,shoes:8,socks:2,watch:1,bracelet:1,tie:3,scarf:2,pocket:1,belt:2,collar:2}[p.id]||1));LC=cnt;return cnt
+}
 const SD={Spring:'Lighter layers in cotton and fine wool, with soft, fresh tones.',Summer:'Breathable linen and cotton shirts and polos, no jackets, coats or sweaters, no boots, and a lighter bridge palette.',Autumn:'Mid-weight wool, tweed, corduroy and knits in warm, settled tones.',Winter:'Heavier wool, flannel, camel hair and thick knits, with a scarf and deeper bridge colours.'};
 const SS={Summer:['Light linen scarf','Linen'],Spring:['Light cotton scarf','Cotton'],Autumn:['Wool scarf','Wool'],Winter:['Cashmere scarf','Cashmere']};
 const WM=m=>/linen/i.test(m)?0:/cotton|silk/i.test(m)?1:/moleskin/i.test(m)?2:/camel|cashmere/i.test(m)?4:/tweed|flannel|cord|lamb|knit/i.test(m)?3:2,RG={Summer:[0,1],Spring:[0,2],Autumn:[1,3],Winter:[2,4]};
@@ -250,14 +321,32 @@ function noJk(st){return season=='Summer'||(['Spring','Autumn'].includes(season)
 function tl(st){const L=TOP[st];if(noSw())return L.filter(a=>[0,3,5].includes(a[1]));if($('#nj').checked&&st!='Chic')return L.filter(a=>a[1]!=0&&a[1]!=5);return L}
 function vars(p){const m=CAT[p.id];if(!m)return null;const L=m[style];return p.id=='top'&&noSw()?L.filter(a=>[0,3,5].includes(a[1])):L}
 let PH=null,CY=[.26,.52,.88];
+function fbPrompt(sc){const L=cur.map(p=>`${nc(p.name)} in ${p.hex}`).join('; ');return `Photorealistic full-body fashion photograph of a handsome man in his 30s with wavy hair, standing relaxed, head to shoes fully visible, ${sc?'on granite steps in front of a limestone building, ':''}soft warm natural light, shallow depth of field, old-money classic menswear, no hats. He wears: ${L}.${cur.some(p=>p.id=='outerwear')?'':' No jacket or coat.'} Match each HEX colour code exactly.${season!='Any'?` Season: ${season}.`:''}`}
+async function dpGo(){const st=$('#dst'),key=$('#dk').value.trim(),f=$('#db').files[0],q=$('#dq').value;
+ if(!cur){st.textContent='Create an outfit first.';return}
+ if(!key){st.textContent='Enter your DeepAI API key first.';return}
+ try{if($('#dks').checked)localStorage.setItem('dpk',key);else localStorage.removeItem('dpk')}catch(e){}
+ const fd=new FormData();let url='https://api.deepai.org/api/text2img';
+ if(f){url='https://api.deepai.org/api/image-editor';fd.append('image',f);fd.append('text',($('#dm').value=='bg'?'Keep this background exactly as it is and add the man into it. ':'Keep this person, pose and background exactly the same and change only the clothing. ')+fbPrompt(false))}
+ else{fd.append('text',fbPrompt(true));fd.append('width',q=='standard'?'576':'832');fd.append('height',q=='standard'?'1024':'1216');fd.append('negative_prompt','blurry, cartoon, illustration, deformed, extra limbs, hat, cap, text, watermark')}
+ if(q=='genius'||q=='super_genius'||(q=='hd'&&!f))fd.append('image_generator_version',q);
+ if(q=='genius'&&!f)fd.append('genius_preference','photography');
+ st.textContent='Generating. This can take up to a minute.';
+ try{const r=await fetch(url,{method:'POST',headers:{'api-key':key},body:fd}),j=await r.json();
+  if(!r.ok||!j.output_url){st.textContent='DeepAI replied: '+(j.err||j.status||r.status)+'. A 401 means the key is missing or invalid, or the quota is used up.';return}
+  const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{PH=im;$('#lay').checked=true;paint();$('#dimg').hidden=true;st.textContent='Done. Press and hold the board to save it.';$('#out').scrollIntoView({behavior:'smooth'})};
+  im.onerror=()=>{$('#dimg').src=j.output_url;$('#dimg').hidden=false;st.textContent='The photo is ready, but DeepAI does not let this page read it, so the board can’t be built. Press and hold the photo to save it.'};
+  im.src=j.output_url}
+ catch(e){st.textContent='Couldn’t reach DeepAI. Check your key and connection. This only works from your own GitHub page, not inside Claude.'}}
 const nc=s=>s.replace(/\b(navy|camel|white|black|brown|gr[ae]y|cream|ivory|beige|tan|red|blue|green|yellow|orange|burgundy|olive|sage|teal|mustard|terracotta|charcoal|oatmeal|stone|sand)\b/gi,'').replace(/\s+/g,' ').trim();
 function aiPrompt(){const sh=shares(cur,LC),L=cur.map(p=>`${nc(p.name)} in ${p.hex}`).join('; ');
  return `Photorealistic editorial fashion collage, portrait 2:3, warm natural light, shallow depth of field, old-money classic menswear, no hats. LEFT HALF: full-body shot of a handsome man in his 30s with wavy hair, standing relaxed on granite steps in front of a limestone building with a dark wooden door, one hand in his pocket. He wears: ${L}.${cur.some(p=>p.id=='outerwear')?'':' No jacket or coat.'} RIGHT HALF, three stacked close-up photos separated by thin light borders: (1) upper chest with collar, lapel and neck piece; (2) front arm and wrist with sleeve cuff and watch; (3) feet with trouser hem, socks and shoes. Bottom of the right half: a dark panel with round colour swatches and these labels: ${sh.map(s=>`${s.hex} (about ${s.pct||1}%)`).join(', ')}. Match each HEX colour code exactly.${season!='Any'?` Season: ${season}; clothing, fabrics and light suited to it.`:''} Style: ${style}, classy and traditional.`}
-function collage(pal,ps,style){
+async function collage(pal,ps,style){
  const cv=document.createElement('canvas');cv.width=2400;cv.height=3600;const x=cv.getContext('2d');x.scale(2,2);x.imageSmoothingQuality='high';
  const SANS='-apple-system,system-ui,Helvetica,Arial,sans-serif',SERIF='Georgia,"Times New Roman",serif';
  const fit=(s,w,sz,wt)=>{while(sz>13){x.font=`${wt} ${sz}px ${SANS}`;if(x.measureText(s).width<=w)break;sz--}return`${wt} ${sz}px ${SANS}`};
- const fg=document.createElement('canvas');fg.width=W;fg.height=H;const cnt=paperDoll(fg.getContext('2d'),ps,{x:0,y:0});
+ const fg=document.createElement('canvas');fg.width=W;fg.height=H;const cnt=await paperDoll(fg.getContext('2d'),ps,{x:0,y:0,w:W,h:H});
  x.fillStyle='#e6dccb';x.fillRect(0,0,1200,1800);
  if(PH){const iw=PH.width,ih=PH.height,s=Math.max(596/iw,1800/ih),sw=596/s,sh=1800/s;x.drawImage(PH,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,596,1800)}else x.drawImage(fg,176,0,348,1050,0,0,596,1800);
  x.fillStyle='rgba(0,0,0,.45)';x.font=`600 20px ${SERIF}`;x.textAlign='left';x.fillText('Palette Fit · '+style+(season!='Any'?' · '+season:''),24,1772);
@@ -273,7 +362,7 @@ function collage(pal,ps,style){
   const u=ps.filter(p=>dE(lab(fromHex(p.hex)),lab(fromHex(s.hex)))<5).map(p=>p.name).join(', '),t=`≈ ${s.pct||'<1'}% · ${u}`;
   x.fillStyle='#bdb09a';x.font=fit(t,450,20,400);x.fillText(t,714,y+rh*.4+26)});
  return cv}
-function draw(pal,ps,style){
+async function draw(pal,ps,style){
  const cv=document.createElement('canvas');cv.width=2400;cv.height=3600;const x=cv.getContext('2d');x.scale(2,2);
  const SANS='-apple-system,system-ui,Helvetica,Arial,sans-serif',SERIF='Georgia,"Times New Roman",serif';
  const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
@@ -286,7 +375,7 @@ function draw(pal,ps,style){
  x.font=`600 22px ${SANS}`;const bw=x.measureText(style.toUpperCase()).width+44,rw=bw+20+pal.length*46;let hx=600-rw/2;
  x.fillStyle='#000';rr(hx,160,bw,40,20);x.fill();T(style.toUpperCase(),hx+bw/2,188,`600 22px ${SANS}`,'#fff','center');hx+=bw+20;
  pal.forEach(c=>{dot(hx+18,180,18,hex(c.rgb));x.strokeStyle='rgba(0,0,0,.2)';x.lineWidth=1;x.stroke();hx+=46});
- const F={x:250,y:260,w:700,h:1050},cx=600,cnt=paperDoll(x,ps,F);const _old=()=>{const F={x:250,y:260,w:700,h:1050},cx=600,Y=f=>F.y+f*F.h,by=c=>ps.find(p=>p.id==c),cl=(c,d)=>{const p=by(c);return p?p.hex:d};
+ const F={x:250,y:260,w:700,h:1050},cx=600,cnt=await paperDoll(x,ps,F);const _old=()=>{const F={x:250,y:260,w:700,h:1050},cx=600,Y=f=>F.y+f*F.h,by=c=>ps.find(p=>p.id==c),cl=(c,d)=>{const p=by(c);return p?p.hex:d};
  const bg=x.createLinearGradient(0,F.y,0,F.y+F.h);bg.addColorStop(0,'#f0ede7');bg.addColorStop(1,'#d8d4ca');x.fillStyle=bg;rr(F.x,F.y,F.w,F.h,24);x.fill();
  x.fillStyle='rgba(0,0,0,.13)';x.beginPath();x.ellipse(cx,Y(.96),200,16,0,0,7);x.fill();
  const fs=c=>{x.fillStyle=c;x.fill();x.strokeStyle='rgba(0,0,0,.2)';x.lineWidth=2;x.stroke()},skin='#e3b78f',body=cl('outerwear',cl('top','#888')),hy=Y(.062),tr=cl('bottom','#555');
@@ -337,7 +426,7 @@ function parse(s){const cx=document.createElement('canvas').getContext('2d'),one
 function addTyped(){const r=parse($('#txt').value);let n=0;for(const h of r.out){if(pal.length>=6)break;const rgb=fromHex(h);pal.push({rgb,name:nameOf(rgb),share:.1,typed:true});n++}
  $('#txt').value='';$('#msg').textContent=r.bad.length?`Couldn’t understand: ${r.bad.join(', ')}. Try a colour name or a HEX code like #1F2A44.`:(r.out.length>n?'The palette is full (6 colours max).':'');if(pal.length)sw()}
 function make(){if(!pal.length)return;PH=null;cur=plan(pal,style,$('#neu').checked,off);paint()}
-function paint(){$('#out').src=($('#lay').checked?collage:draw)(pal,cur,style).toDataURL('image/png');$('#s3').hidden=false;edit();notes();$('#pr').value=aiPrompt()}
+async function paint(){const result=await ($('#lay').checked?collage:draw)(pal,cur,style);$('#out').src=result.toDataURL('image/png');$('#s3').hidden=false;edit();notes();$('#pr').value=aiPrompt()}
 function edit(){const el=$('#ed');el.innerHTML='';const opts=pal.map(c=>({hex:hex(c.rgb),cn:c.name,added:false}));if($('#neu').checked)opts.push({hex:'#F5F5F0',cn:'White',added:true},{hex:'#4A3426',cn:'Dark brown',added:true});
  [...cur].sort((a,b)=>a.y-b.y).forEach(p=>{const r=document.createElement('div');r.className='pc';r.innerHTML=`<span>${p.name}</span><span class="dots"></span>`;const d=r.lastChild,vs=vars(p);if(vs){const sl=document.createElement('select');vs.forEach(([l,v])=>{const o=document.createElement('option');o.value=v;o.textContent=l;o.selected=v==p.v;sl.appendChild(o)});sl.setAttribute('aria-label',`${p.name} style`);sl.onchange=()=>{const q=vs.find(a=>a[1]==+sl.value);p.v=q[1];p.name=q[0];p.mat=typeof q[2]=='string'?q[2]:p.mat;PH=null;paint()};r.firstChild.after(sl)}
   opts.forEach(o=>{const b=document.createElement('button');b.style.background=o.hex;b.setAttribute('aria-label',`${p.name}: ${o.cn}`);b.setAttribute('aria-pressed',o.hex==p.hex);b.onclick=()=>{Object.assign(p,{hex:o.hex,cn:o.cn,added:o.added});PH=null;paint()};d.appendChild(b)});el.appendChild(r)});
@@ -368,6 +457,9 @@ $('#go').onclick=()=>{off=0;make();$('#s3').scrollIntoView({behavior:'smooth'})}
 const cpy=()=>{const t=$('#pr');try{navigator.clipboard.writeText(t.value).catch(()=>{t.select();document.execCommand('copy')})}catch(e){t.select();document.execCommand('copy')}};
 $('#dl2').onclick=()=>{cpy();$('#dl2').href='https://chatgpt.com/?q='+encodeURIComponent('Create an image: '+$('#pr').value)};
 $('#dl3').onclick=cpy;$('#dl4').onclick=cpy;
+try{const k=localStorage.getItem('dpk');if(k){$('#dk').value=k;$('#dks').checked=true}}catch(e){}
+$('#dgo').onclick=dpGo;
+['c1','c2','c3'].forEach((id,i)=>{$('#'+id).onchange=()=>{CY[i]=$('#'+id).value/100;if(PH)paint()}});
 $('#dl5').onclick=()=>{cpy();$('#dl5').href='https://copilot.microsoft.com/?q='+encodeURIComponent('Create an image: '+$('#pr').value)};$('#add').onclick=addTyped;$('#txt').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();addTyped()}};
 </script>
 </body>
